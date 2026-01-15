@@ -1,32 +1,27 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useConfig } from "wagmi";
-import { WalletAdapter, TxExecutor } from "@/middleware";
-import type { WalletSession, NormalizedError, TxResult } from "@/middleware";
+import { useWalletAdapter, useTxExecutor } from "@/middleware/hooks";
+import type { NormalizedError, TxResult } from "@/middleware";
 
 export default function Home() {
-  const config = useConfig();
-  const [adapter] = useState(() => new WalletAdapter(config));
-  const [executor] = useState(() => new TxExecutor(adapter));
-  const [session, setSession] = useState<WalletSession | null>(null);
+  const wallet = useWalletAdapter();
+  const executor = useTxExecutor();
+  const [session, setSession] = useState(wallet.session);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<NormalizedError | null>(null);
   const [txResult, setTxResult] = useState<TxResult | null>(null);
 
-  // Check for existing session on mount
+  // Update session when wallet state changes
   useEffect(() => {
-    adapter
-      .getSession()
-      .then(setSession)
-      .catch(() => setSession(null));
-  }, [adapter, config]);
+    setSession(wallet.session);
+  }, [wallet.session]);
 
   const handleConnect = async () => {
     setLoading(true);
     setError(null);
     try {
-      const newSession = await adapter.connect();
+      const newSession = await wallet.connect();
       setSession(newSession);
     } catch (err) {
       setError(err as NormalizedError);
@@ -36,7 +31,7 @@ export default function Home() {
   };
 
   const handleDisconnect = () => {
-    adapter.disconnect();
+    wallet.disconnect();
     setSession(null);
     setError(null);
     setTxResult(null);
@@ -46,9 +41,8 @@ export default function Home() {
     setLoading(true);
     setError(null);
     try {
-      await adapter.switchChain(chainId);
-      const newSession = await adapter.getSession();
-      setSession(newSession);
+      await wallet.switchChain(chainId);
+      // Session will update automatically via useEffect
     } catch (err) {
       setError(err as NormalizedError);
     } finally {

@@ -14,6 +14,10 @@ import { WalletAdapter } from './WalletAdapter';
  * 1. Gas estimation errors are caught and normalized
  * 2. EVM errors are mapped to human-readable types
  * 3. Transaction results are consistently structured
+ * 
+ * Note: This class-based implementation requires wagmi actions to be called
+ * within React context. For React components, use the hooks version (useTxExecutor)
+ * from './hooks' instead.
  */
 export class TxExecutor {
   constructor(private walletAdapter: WalletAdapter) {}

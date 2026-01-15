@@ -17,6 +17,10 @@ import { ErrorNormalizer } from "./ErrorNormalizer";
  *
  * This layer ensures that UI components don't need to know about
  * MetaMask vs WalletConnect vs other provider differences.
+ *
+ * Note: This class-based implementation requires wagmi actions to be called
+ * within React context. For React components, use the hooks version (useWalletAdapter)
+ * from './hooks' instead.
  */
 export class WalletAdapter {
   constructor(private config: Config) {}
