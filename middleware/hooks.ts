@@ -1,12 +1,18 @@
 /**
  * React hooks wrapper for middleware
- * 
+ *
  * These hooks ensure that wagmi actions are called within React context,
  * which is required for wagmi v2.
  */
 
 import { useConfig } from "wagmi";
-import { useAccount, useChainId, useConnect, useDisconnect, useSwitchChain } from "wagmi";
+import {
+  useAccount,
+  useChainId,
+  useConnect,
+  useDisconnect,
+  useSwitchChain,
+} from "wagmi";
 import { useSendTransaction, useWaitForTransactionReceipt } from "wagmi";
 import { useState, useCallback, useEffect } from "react";
 import type { WalletSession, NormalizedError, TxResult } from "./types";
@@ -19,7 +25,7 @@ export function useWalletAdapter() {
   const config = useConfig();
   const { address, isConnected } = useAccount();
   const chainId = useChainId();
-  const { connect, connectors } = useConnect();
+  const { connect, connectors, isPending: isConnecting } = useConnect();
   const { disconnect } = useDisconnect();
   const { switchChain } = useSwitchChain();
 
@@ -38,14 +44,27 @@ export function useWalletAdapter() {
         throw new Error("No connectors available");
       }
 
-      await connect({ connector: connectors[0] });
+      // Connect wallet - this is a mutation that updates state asynchronously
+      connect({ connector: connectors[0] });
 
-      const session = getSession();
-      if (!session) {
-        throw new Error("No account returned from wallet");
+      // Wait for state to update (React state updates are async)
+      // Poll for up to 5 seconds for the account to be available
+      let attempts = 0;
+      const maxAttempts = 50; // 50 * 100ms = 5 seconds
+
+      while (attempts < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        const session = getSession();
+        if (session && session.isConnected && session.address) {
+          return session;
+        }
+        attempts++;
       }
 
-      return session;
+      // If we still don't have a session, throw an error
+      throw new Error(
+        "No account returned from wallet. Please make sure your wallet is unlocked and try again."
+      );
     } catch (error) {
       const normalized = ErrorNormalizer.normalize(error);
       throw normalized;
