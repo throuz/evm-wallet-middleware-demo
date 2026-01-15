@@ -162,9 +162,9 @@ export default function Home() {
               <p className="text-sm text-red-700 dark:text-red-300 mb-3">
                 {error.message}
               </p>
-              
+
               {/* Special handling for wallet not installed */}
-              {error.type === 'WALLET_NOT_INSTALLED' && (
+              {error.type === "WALLET_NOT_INSTALLED" && (
                 <div className="mt-3 space-y-2">
                   <p className="text-sm text-red-700 dark:text-red-300 font-medium">
                     Install a Web3 wallet to continue:
@@ -192,17 +192,18 @@ export default function Home() {
                   </p>
                 </div>
               )}
-              
-              {error.originalError !== undefined && error.type !== 'WALLET_NOT_INSTALLED' && (
-                <details className="mt-2">
-                  <summary className="text-xs text-red-600 dark:text-red-400 cursor-pointer">
-                    Technical Details
-                  </summary>
-                  <pre className="text-xs mt-2 overflow-auto">
-                    {JSON.stringify(error.originalError, null, 2)}
-                  </pre>
-                </details>
-              )}
+
+              {error.originalError !== undefined &&
+                error.type !== "WALLET_NOT_INSTALLED" && (
+                  <details className="mt-2">
+                    <summary className="text-xs text-red-600 dark:text-red-400 cursor-pointer">
+                      Technical Details
+                    </summary>
+                    <pre className="text-xs mt-2 overflow-auto">
+                      {JSON.stringify(error.originalError, null, 2)}
+                    </pre>
+                  </details>
+                )}
             </section>
           )}
 
