@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { useConfig } from 'wagmi';
-import { WalletAdapter, TxExecutor } from '@/middleware';
-import type { WalletSession, NormalizedError, TxResult } from '@/middleware';
+import { useState, useEffect } from "react";
+import { useConfig } from "wagmi";
+import { WalletAdapter, TxExecutor } from "@/middleware";
+import type { WalletSession, NormalizedError, TxResult } from "@/middleware";
 
 export default function Home() {
   const config = useConfig();
@@ -16,7 +16,10 @@ export default function Home() {
 
   // Check for existing session on mount
   useEffect(() => {
-    adapter.getSession().then(setSession).catch(() => setSession(null));
+    adapter
+      .getSession()
+      .then(setSession)
+      .catch(() => setSession(null));
   }, [adapter, config]);
 
   const handleConnect = async () => {
@@ -56,8 +59,8 @@ export default function Home() {
   const handleSendTestTx = async () => {
     if (!session) {
       setError({
-        type: 'WALLET_NOT_CONNECTED',
-        message: 'Please connect your wallet first',
+        type: "WALLET_NOT_CONNECTED",
+        message: "Please connect your wallet first",
       });
       return;
     }
@@ -70,7 +73,7 @@ export default function Home() {
       // Send a test transaction (0.001 BNB to self)
       const result = await executor.sendTransfer(
         session.address,
-        BigInt('1000000000000000') // 0.001 BNB
+        BigInt("1000000000000000") // 0.001 BNB
       );
       setTxResult(result);
     } catch (err) {
@@ -98,7 +101,7 @@ export default function Home() {
                 disabled={loading}
                 className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
               >
-                {loading ? 'Connecting...' : 'Connect Wallet'}
+                {loading ? "Connecting..." : "Connect Wallet"}
               </button>
             ) : (
               <div className="space-y-2">
@@ -152,7 +155,7 @@ export default function Home() {
               disabled={loading || !session}
               className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 disabled:opacity-50"
             >
-              {loading ? 'Sending...' : 'Send Test Transaction'}
+              {loading ? "Sending..." : "Send Test Transaction"}
             </button>
           </section>
 
@@ -165,7 +168,7 @@ export default function Home() {
               <p className="text-sm text-red-700 dark:text-red-300">
                 {error.message}
               </p>
-              {error.originalError && (
+              {error.originalError !== undefined && (
                 <details className="mt-2">
                   <summary className="text-xs text-red-600 dark:text-red-400 cursor-pointer">
                     Technical Details
@@ -188,7 +191,7 @@ export default function Home() {
                 Hash: {txResult.hash}
               </p>
               <p className="text-sm text-green-700 dark:text-green-300">
-                Status: {txResult.success ? 'Success' : 'Failed'}
+                Status: {txResult.success ? "Success" : "Failed"}
               </p>
             </section>
           )}
@@ -196,16 +199,21 @@ export default function Home() {
 
         {/* Architecture Info */}
         <div className="mt-8 bg-gray-50 dark:bg-gray-900 rounded-lg p-6">
-          <h2 className="text-xl font-semibold mb-4">Middleware Architecture</h2>
+          <h2 className="text-xl font-semibold mb-4">
+            Middleware Architecture
+          </h2>
           <div className="space-y-2 text-sm">
             <div>
-              <strong>WalletAdapter:</strong> Handles wallet connection, disconnection, and chain switching
+              <strong>WalletAdapter:</strong> Handles wallet connection,
+              disconnection, and chain switching
             </div>
             <div>
-              <strong>TxExecutor:</strong> Manages transaction execution with error normalization
+              <strong>TxExecutor:</strong> Manages transaction execution with
+              error normalization
             </div>
             <div>
-              <strong>ErrorNormalizer:</strong> Transforms low-level errors into semantic, user-friendly types
+              <strong>ErrorNormalizer:</strong> Transforms low-level errors into
+              semantic, user-friendly types
             </div>
           </div>
         </div>

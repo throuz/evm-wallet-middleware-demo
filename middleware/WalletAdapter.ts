@@ -1,14 +1,20 @@
-import type { Config } from 'wagmi';
-import { getAccount, getChainId, connect as wagmiConnect, disconnect as wagmiDisconnect, switchChain as wagmiSwitchChain } from 'wagmi/actions';
-import type { WalletSession, NormalizedError } from './types';
-import { ErrorNormalizer } from './ErrorNormalizer';
+import type { Config } from "wagmi";
+import {
+  getAccount,
+  getChainId,
+  connect as wagmiConnect,
+  disconnect as wagmiDisconnect,
+  switchChain as wagmiSwitchChain,
+} from "wagmi/actions";
+import type { WalletSession, NormalizedError } from "./types";
+import { ErrorNormalizer } from "./ErrorNormalizer";
 
 /**
  * WalletAdapter - Connection Layer Abstraction
- * 
+ *
  * Purpose: Hide wallet API differences and provide a unified interface
  * for wallet connection, disconnection, and chain switching.
- * 
+ *
  * This layer ensures that UI components don't need to know about
  * MetaMask vs WalletConnect vs other provider differences.
  */
@@ -17,28 +23,29 @@ export class WalletAdapter {
 
   /**
    * Connect wallet and return session information
-   * 
+   *
    * @throws {NormalizedError} If connection fails
    */
   async connect(): Promise<WalletSession> {
     try {
       const connectors = this.config.connectors;
       if (connectors.length === 0) {
-        throw new Error('No connectors available');
+        throw new Error("No connectors available");
       }
 
       const result = await wagmiConnect(this.config, {
         connector: connectors[0],
       });
 
-      if (!result.account) {
-        throw new Error('No account returned from wallet');
+      const account = result.accounts?.[0];
+      if (!account) {
+        throw new Error("No account returned from wallet");
       }
 
       const chainId = await getChainId(this.config);
 
       return {
-        address: result.account,
+        address: account,
         chainId,
         isConnected: true,
       };
@@ -57,7 +64,7 @@ export class WalletAdapter {
 
   /**
    * Switch to a specific chain
-   * 
+   *
    * @param chainId - Target chain ID (56 for BNB Chain, 97 for BNB Testnet)
    * @throws {NormalizedError} If chain switch fails
    */
@@ -76,7 +83,7 @@ export class WalletAdapter {
   async getSession(): Promise<WalletSession | null> {
     try {
       const account = getAccount(this.config);
-      
+
       if (!account.address) {
         return null;
       }
