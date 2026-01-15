@@ -91,6 +91,7 @@ The middleware consists of three core modules, each with a single, well-defined 
 - `RPC_ERROR`: Network/connection issues
 - `CHAIN_MISMATCH`: Wrong network selected
 - `WALLET_NOT_CONNECTED`: Wallet not connected
+- `WALLET_NOT_INSTALLED`: Wallet extension not found (with installation guidance)
 - `UNKNOWN_ERROR`: Fallback for unhandled cases
 
 **Key Design Decision**: Error normalization happens at the middleware boundary, not in UI components. This ensures consistent error handling across the entire application.
@@ -228,6 +229,43 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 
 ## Usage Example
 
+### React Hooks (Recommended)
+
+```typescript
+import { useWalletAdapter, useTxExecutor } from '@/middleware/hooks';
+
+function MyComponent() {
+  const wallet = useWalletAdapter();
+  const executor = useTxExecutor();
+
+  const handleSend = async () => {
+    try {
+      // Connect wallet (if not already connected)
+      if (!wallet.session) {
+        const session = await wallet.connect();
+        console.log('Connected:', session.address);
+      }
+      
+      // Send transaction
+      const result = await executor.sendTransfer(
+        wallet.session!.address,
+        BigInt('1000000000000000') // 0.001 BNB
+      );
+      
+      console.log('Transaction hash:', result.hash);
+    } catch (error) {
+      // Error is already normalized
+      if (error.type === 'WALLET_NOT_INSTALLED') {
+        // Show installation UI
+      }
+      console.error(error.type, error.message);
+    }
+  };
+}
+```
+
+### Class-Based API (Framework Agnostic)
+
 ```typescript
 import { WalletAdapter, TxExecutor } from '@/middleware';
 import { useConfig } from 'wagmi';
@@ -239,23 +277,20 @@ function MyComponent() {
 
   const handleSend = async () => {
     try {
-      // Connect wallet
       const session = await adapter.connect();
-      
-      // Send transaction
       const result = await executor.sendTransfer(
         session.address,
-        BigInt('1000000000000000') // 0.001 BNB
+        BigInt('1000000000000000')
       );
-      
       console.log('Transaction hash:', result.hash);
     } catch (error) {
-      // Error is already normalized
       console.error(error.type, error.message);
     }
   };
 }
 ```
+
+**Note**: The hooks version is recommended for React applications as it ensures wagmi actions are called within React context. The class-based API is available for framework-agnostic usage or when you need more control.
 
 ## Design Principles
 

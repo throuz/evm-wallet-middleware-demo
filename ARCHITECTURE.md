@@ -2,14 +2,22 @@
 
 ## Core Design Decisions
 
-### 1. Why Class-Based API?
+### 1. Why Both Class-Based and Hooks API?
 
-The middleware uses classes (`WalletAdapter`, `TxExecutor`) rather than hooks or functions because:
+The middleware provides both class-based and hooks APIs:
 
+**Class-Based API** (`WalletAdapter`, `TxExecutor`):
 - **Reusability**: Classes can be instantiated multiple times with different configurations
 - **State Encapsulation**: Each instance manages its own state
 - **Testability**: Easier to mock and test in isolation
 - **Framework Agnostic**: Can be used outside React if needed
+
+**Hooks API** (`useWalletAdapter`, `useTxExecutor`):
+- **React Context**: Ensures wagmi actions are called within React context (required for wagmi v2)
+- **Better DX**: Automatic state synchronization with React
+- **Recommended**: For React applications, hooks are the preferred approach
+
+The demo uses hooks in the UI (`app/page.tsx`) but keeps class-based API available for framework-agnostic use cases.
 
 ### 2. Why Error Normalization at Middleware Boundary?
 
@@ -46,9 +54,19 @@ Error types are intentionally limited and semantic:
 - `RPC_ERROR`: Network issue (can retry)
 - `CHAIN_MISMATCH`: Configuration issue (switch chain)
 - `WALLET_NOT_CONNECTED`: State issue (connect wallet)
+- `WALLET_NOT_INSTALLED`: Missing dependency (show installation UI)
 - `UNKNOWN_ERROR`: Fallback (log for investigation)
 
 This design ensures UI can handle errors without understanding EVM internals.
+
+### 6. Why Both Class-Based and Hooks?
+
+The middleware provides two APIs:
+
+- **Class-Based** (`WalletAdapter`, `TxExecutor`): Framework-agnostic, can be used outside React
+- **Hooks** (`useWalletAdapter`, `useTxExecutor`): React-specific, ensures wagmi actions are called within React context
+
+For React applications, hooks are recommended because wagmi v2 requires actions to be called within React context. The class-based API is available for cases where you need framework-agnostic middleware or more control over the connection lifecycle.
 
 ## Trade-offs
 
