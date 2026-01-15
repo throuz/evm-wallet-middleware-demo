@@ -44,8 +44,44 @@ export function useWalletAdapter() {
         throw new Error("No connectors available");
       }
 
+      const connector = connectors[0];
+
+      // Check if wallet is installed (for injected connectors)
+      if (connector.id === "injected" || connector.type === "injected") {
+        // Check if ethereum provider exists
+        if (typeof window !== "undefined") {
+          const ethereum = (window as any).ethereum;
+          if (!ethereum) {
+            const error: NormalizedError = {
+              type: "WALLET_NOT_INSTALLED",
+              message: ErrorNormalizer.getUserMessage("WALLET_NOT_INSTALLED"),
+            };
+            throw error;
+          }
+        }
+
+        // Check connector ready state
+        try {
+          const provider = await connector.getProvider();
+          if (!provider) {
+            const error: NormalizedError = {
+              type: "WALLET_NOT_INSTALLED",
+              message: ErrorNormalizer.getUserMessage("WALLET_NOT_INSTALLED"),
+            };
+            throw error;
+          }
+        } catch (providerError) {
+          // If we can't get provider, wallet is likely not installed
+          const error: NormalizedError = {
+            type: "WALLET_NOT_INSTALLED",
+            message: ErrorNormalizer.getUserMessage("WALLET_NOT_INSTALLED"),
+          };
+          throw error;
+        }
+      }
+
       // Connect wallet - this is a mutation that updates state asynchronously
-      connect({ connector: connectors[0] });
+      connect({ connector });
 
       // Wait for state to update (React state updates are async)
       // Poll for up to 5 seconds for the account to be available
@@ -66,6 +102,10 @@ export function useWalletAdapter() {
         "No account returned from wallet. Please make sure your wallet is unlocked and try again."
       );
     } catch (error) {
+      // If it's already a NormalizedError, re-throw it
+      if (error && typeof error === "object" && "type" in error) {
+        throw error;
+      }
       const normalized = ErrorNormalizer.normalize(error);
       throw normalized;
     }

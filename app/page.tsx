@@ -159,10 +159,41 @@ export default function Home() {
               <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">
                 Error: {error.type}
               </h3>
-              <p className="text-sm text-red-700 dark:text-red-300">
+              <p className="text-sm text-red-700 dark:text-red-300 mb-3">
                 {error.message}
               </p>
-              {error.originalError !== undefined && (
+              
+              {/* Special handling for wallet not installed */}
+              {error.type === 'WALLET_NOT_INSTALLED' && (
+                <div className="mt-3 space-y-2">
+                  <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+                    Install a Web3 wallet to continue:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <a
+                      href="https://metamask.io/download/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Install MetaMask
+                    </a>
+                    <a
+                      href="https://www.coinbase.com/wallet"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
+                    >
+                      Install Coinbase Wallet
+                    </a>
+                  </div>
+                  <p className="text-xs text-red-600 dark:text-red-400 mt-2">
+                    After installing, refresh this page and try again.
+                  </p>
+                </div>
+              )}
+              
+              {error.originalError !== undefined && error.type !== 'WALLET_NOT_INSTALLED' && (
                 <details className="mt-2">
                   <summary className="text-xs text-red-600 dark:text-red-400 cursor-pointer">
                     Technical Details

@@ -87,6 +87,22 @@ export class ErrorNormalizer {
       };
     }
 
+    // Wallet not installed patterns
+    if (
+      errorString.includes('no ethereum provider') ||
+      errorString.includes('no provider') ||
+      errorString.includes('wallet not found') ||
+      errorString.includes('no injected provider') ||
+      errorString.includes('metamask not found') ||
+      errorString.includes('please install metamask')
+    ) {
+      return {
+        type: 'WALLET_NOT_INSTALLED',
+        message: 'Wallet not found. Please install a Web3 wallet like MetaMask.',
+        originalError: error,
+      };
+    }
+
     // Unknown error - still provide structure
     return {
       type: 'UNKNOWN_ERROR',
@@ -106,6 +122,7 @@ export class ErrorNormalizer {
       RPC_ERROR: 'Network error. Please try again.',
       CHAIN_MISMATCH: 'Please switch to the correct network',
       WALLET_NOT_CONNECTED: 'Please connect your wallet first',
+      WALLET_NOT_INSTALLED: 'Wallet not found. Please install a Web3 wallet like MetaMask.',
       UNKNOWN_ERROR: 'Something went wrong. Please try again.',
     };
 

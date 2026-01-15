@@ -9,7 +9,8 @@ export type TxError =
   | 'RPC_ERROR'
   | 'UNKNOWN_ERROR'
   | 'CHAIN_MISMATCH'
-  | 'WALLET_NOT_CONNECTED';
+  | 'WALLET_NOT_CONNECTED'
+  | 'WALLET_NOT_INSTALLED';
 
 /**
  * Normalized error structure
